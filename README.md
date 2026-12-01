@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kas Kantor
 
-## Getting Started
+Aplikasi pembukuan kas bersama: dashboard publik (read-only) dan panel admin (login).
+Stack: Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Supabase (PostgreSQL + Auth), Recharts, Vercel.
 
-First, run the development server:
+## 1. Instalasi
+Prasyarat: Node.js 20+ dan akun Supabase, GitHub, Vercel.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <url-repository>
+cd kas-kita
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 2. Konfigurasi Supabase
+1. Buat proyek di supabase.com (region Southeast Asia / Singapore).
+2. Salin **Project URL** dan **anon/publishable key** dari Project Settings → API Keys.
+3. Salin `.env.example` menjadi `.env.local`, lalu isi:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=...
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+   ```
+   Jangan pernah memakai atau menyimpan `service_role` key di repository atau frontend.
+4. Authentication → Sign In / Providers: matikan **Allow new users to sign up** (akun admin dibuat manual).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 3. Menjalankan migration
+Buka **SQL Editor** di Supabase, lalu jalankan semua file di folder `supabase/migrations/`
+**berurutan sesuai nomor file** (001, 002, 003, ...). Setiap file dijalankan sekali.
+RLS sudah aktif di semua tabel oleh migration.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 4. Membuat akun admin pertama
+1. Supabase → Authentication → Users → Add user → Create new user (email + password, centang Auto Confirm User).
+2. Salin **User UID**, lalu jalankan di SQL Editor:
+   ```sql
+   insert into public.profiles (id, full_name, role)
+   values ('USER_UID', 'Nama Admin', 'admin');
+   ```
+   Akun tanpa baris di `profiles` bukan admin dan tidak dapat mengakses data.
 
-## Learn More
+## 5. Menjalankan secara lokal
+```bash
+npm run dev      # http://localhost:3000
+npm run build    # uji build produksi
+```
+Halaman publik: `/`. Login admin: `/login`. Panel admin: `/admin`.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 6. Deploy ke Vercel
+1. Push repository ke GitHub.
+2. Vercel → Add New Project → pilih repository (framework Next.js terdeteksi otomatis).
+3. Environment Variables: isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+4. Deploy.
+5. Supabase → Authentication → URL Configuration: isi **Site URL** dengan alamat Vercel,
+   dan tambahkan `https://<alamat-vercel>/**` serta `http://localhost:3000/**` ke **Redirect URLs**.
+6. Setiap `git push` ke branch `main` otomatis men-deploy ulang.
