@@ -5,7 +5,7 @@ import "./globals.css";
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Kas Kita",
+  title: "Kas Asik-Asik",
   description: "Pembukuan uang kas bersama yang transparan",
 };
 

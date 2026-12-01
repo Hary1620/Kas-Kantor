@@ -5,7 +5,7 @@ export default async function AdminDashboardPage() {
   const data = await getDashboardData();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Dashboard Admin</h1>
+      <h1 className="text-2xl font-bold">Welcome BRO !!!</h1>
       <DashboardView data={data} />
     </div>
   );

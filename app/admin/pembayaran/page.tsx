@@ -16,8 +16,7 @@ export default async function PaymentsPage({
 
   let paymentsQuery = supabase
     .from("payments")
-    .select("id, amount, paid_at, status, notes, payment_method_id, member_dues!inner(id, member_id, period_id)")
-    .order("paid_at", { ascending: false })
+.select("id, amount, paid_at, status, notes, payment_method_id, member_dues!inner(id, member_id, period_id)")    .order("paid_at", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(500);
   if (UUID.test(period)) paymentsQuery = paymentsQuery.eq("member_dues.period_id", period);
@@ -44,27 +43,29 @@ export default async function PaymentsPage({
   const methodLabel = (m: { name: string; provider: string | null }) => (m.provider ? `${m.name} (${m.provider})` : m.name);
   const methodById = new Map<string, string>((methods.data ?? []).map((m: { id: string; name: string; provider: string | null }) => [m.id, methodLabel(m)]));
 
-  let rows: PaymentRow[] = (payments.data ?? []).map(
-    (p: {
-      id: string;
-      amount: number;
-      paid_at: string;
-      status: "valid" | "void";
-      notes: string | null;
-      payment_method_id: string | null;
+let rows: PaymentRow[] = (payments.data ?? [])
+  .map((p: {
+    id: string;
+    amount: number;
+    paid_at: string;
+    status: "valid" | "void";
+    notes: string | null;
+    payment_method_id: string | null;
     member_dues:
-  | { id: string; member_id: string; period_id: string }
-  | { id: string; member_id: string; period_id: string }[]
-  | null;
-    }) => {
-   const md = Array.isArray(p.member_dues)
-  ? p.member_dues[0]
-  : p.member_dues;
+      | { id: string; member_id: string; period_id: string }
+      | { id: string; member_id: string; period_id: string }[]
+      | null;
+  }) => {
+    const md = Array.isArray(p.member_dues)
+      ? p.member_dues[0]
+      : p.member_dues;
 
-if (!md) return null;
-      const per = periodInfo.get(md.period_id);
-      return {
-       id: p.id,
+    if (!md) return null;
+
+    const per = periodInfo.get(md.period_id);
+
+    return {
+      id: p.id,
       member_due_id: md.id,
       member_name: memberName.get(md.member_id) ?? "-",
       period_name: per?.name ?? "-",
@@ -73,12 +74,14 @@ if (!md) return null;
       status: p.status,
       notes: p.notes,
       payment_method_id: p.payment_method_id,
-      method_name: p.payment_method_id ? (methodById.get(p.payment_method_id) ?? null) : null,
+      method_name: p.payment_method_id
+        ? (methodById.get(p.payment_method_id) ?? null)
+        : null,
       max_edit_amount: Number(dueInfo.get(md.id)?.remaining ?? 0) + Number(p.amount),
       allow_installments: per?.allow_installments ?? false,
-      };
-    })
-      .filter((p): p is PaymentRow => p !== null);
+    };
+  })
+  .filter((p): p is PaymentRow => p !== null);
   if (q) rows = rows.filter((r) => r.member_name.toLowerCase().includes(q.toLowerCase()));
 
   const payable: PayableDue[] = (dues.data ?? [])

@@ -6,7 +6,7 @@ export function Logo() {
       <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-white">
         <Wallet className="size-4" />
       </span>
-      Kas Kita
+      Kas Asik - Asik
     </span>
   );
 }
