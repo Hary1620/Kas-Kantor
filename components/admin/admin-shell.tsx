@@ -47,39 +47,59 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+
   return (
     <div className="min-h-screen md:flex">
-      <aside className="hidden w-64 shrink-0 border-r bg-white p-4 md:block">
+      {/* Sidebar Desktop */}
+      <aside className="hidden w-64 shrink-0 border-r bg-white p-4 md:flex md:flex-col">
         <div className="mb-6 px-2">
           <Logo />
         </div>
+
         <NavLinks />
+
+        <div className="mt-auto border-t pt-4">
+          <LogoutButton />
+        </div>
       </aside>
-      <div className="mt-6 border-t pt-4">
-  <LogoutButton />
-</div>
+
+      {/* Main Content */}
       <div className="min-w-0 flex-1">
+        {/* Header Mobile */}
         <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b bg-white px-4 md:hidden">
-          
-          <Button variant="ghost" size="icon" aria-label="Buka menu" onClick={() => setOpen(true)}>
-  <Menu />
-</Button>
-<Sheet open={open} onOpenChange={setOpen}>
-  <SheetContent side="left" className="w-64 bg-white p-4">
-    <SheetTitle className="mb-4">
-      <Logo />
-    </SheetTitle>
-    <NavLinks onNavigate={() => setOpen(false)} />
-  </SheetContent>
-  <div className="mt-6 border-t pt-4">
-  <LogoutButton />
-</div>
-</Sheet>
-<Logo />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Buka menu"
+            onClick={() => setOpen(true)}
+          >
+            <Menu />
+          </Button>
+
+          <Logo />
         </header>
-        <main className="mx-auto max-w-6xl p-4 md:p-8">{children}</main>
+
+        {/* Mobile Sidebar */}
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetContent side="left" className="w-64 bg-white p-4">
+            <SheetTitle className="mb-4">
+              <Logo />
+            </SheetTitle>
+
+            <NavLinks onNavigate={() => setOpen(false)} />
+
+            <div className="mt-6 border-t pt-4">
+              <LogoutButton />
+            </div>
+          </SheetContent>
+        </Sheet>
+
+        <main className="mx-auto max-w-6xl p-4 md:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );
